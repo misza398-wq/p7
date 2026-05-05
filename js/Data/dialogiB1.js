@@ -1,0 +1,7 @@
+window.dialoguesB1 = [
+  { es: "―¿Crees que deberíamos invertir en bolsa?\n―No estoy seguro. Prefiero ahorrar antes que arriesgarme.\n―Tienes razón. Más vale prevenir que curar.", pl: "―Uważasz, że powinniśmy inwestować na giełdzie?\n―Nie jestem pewien. Wolę oszczędzać niż ryzykować.\n―Masz rację. Lepiej zapobiegać niż leczyć." },
+  { es: "―He solicitado una beca para el máster.\n―Espero que te la concedan. ¿Cuándo sabrás algo?\n―Dentro de dos semanas, más o menos.", pl: "―Złożyłem podanie o stypendium na magistra.\n―Mam nadzieję, że ci je przyznają. Kiedy się czegoś dowiesz?\n―Mniej więcej za dwa tygodnie." },
+  { es: "―No soporto el tráfico de esta ciudad.\n―A mí también me desespera. Por eso uso el metro.\n―Tienes razón, es más rápido y menos estresante.", pl: "―Nie znoszę korków w tym mieście.\n―Mnie też to doprowadza do rozpaczy. Dlatego jeżdżę metrem.\n―Masz rację, jest szybciej i mniej stresująco." },
+  { es: "―¿Vas a venir a la cena de empresa?\n―No lo sé. No me apetece nada.\n―Pues a mí tampoco, pero es obligatorio.", pl: "―Przyjdziesz na firmową kolację?\n―Nie wiem. Wcale mi się nie chce.\n―Mnie też nie, ale to obowiązkowe." },
+  { es: "―Me han despedido del trabajo.\n―¡Qué me dices! ¿Y ahora qué vas a hacer?\n―No lo sé. Estoy muy preocupado.", pl: "―Zwolnili mnie z pracy.\n―Co ty mówisz! I co teraz zrobisz?\n―Nie wiem. Jestem bardzo zmartwiony." }
+];

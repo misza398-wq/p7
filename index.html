@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>✨ Hiszpański – Ultra Nowoczesne Powtórki</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app">
+    <!-- Ekran wyboru celu dziennego -->
+    <div id="setupScreen" class="screen glass active">
+      <div class="setup-card">
+        <h2>🎯 Wyznacz cel dzienny</h2>
+        <p class="setup-desc">Ile nowych słówek dziennie?</p>
+        <div class="goal-options">
+          <button class="goal-btn" data-goal="5">5</button>
+          <button class="goal-btn" data-goal="10">10</button>
+          <button class="goal-btn" data-goal="15">15</button>
+          <button class="goal-btn" data-goal="20">20</button>
+          <button class="goal-btn" data-goal="30">30</button>
+        </div>
+        <button class="goal-continue" id="saveGoalBtn" disabled>Rozpocznij →</button>
+      </div>
+    </div>
+
+    <!-- Główna aplikacja -->
+    <div id="mainApp" style="display: none;">
+      <div class="header">
+        <h1>🇪🇸 Español <span>Pro</span></h1>
+        <button id="themeToggle" class="theme-toggle" aria-label="Zmień motyw">🌙</button>
+      </div>
+      <div class="sub">Sesja 20 słówek • A1 → C1</div>
+
+      <!-- Pasek postępu dziennego -->
+      <div class="daily-progress glass">
+        <div class="progress-item">
+          <span class="progress-label">👂 Rozumiem</span>
+          <span class="progress-value" id="progressUnderstand">0/10</span>
+        </div>
+        <div class="progress-item">
+          <span class="progress-label">🗣️ Umiem</span>
+          <span class="progress-value" id="progressSpeak">0/10</span>
+        </div>
+      </div>
+
+      <!-- Nawigacja -->
+      <div class="nav">
+        <button class="nav-btn active" data-screen="learn">📚 Nauka</button>
+        <button class="nav-btn" data-screen="review">🔄 Powtórki</button>
+        <button class="nav-btn" data-screen="verbs">🔤 Czasowniki</button>
+        <button class="nav-btn" data-screen="favorites">⭐ Ulubione</button>
+        <button class="nav-btn" data-screen="addWord">➕ Dodaj</button>
+        <button class="nav-btn" data-screen="listen">🎧 Słuchanie</button>
+        <button class="nav-btn" data-screen="stats">📊 Statystyki</button>
+        <button class="nav-btn" data-screen="achievements">🏆 Osiągnięcia</button>
+        <button class="nav-btn" data-screen="settings">⚙️</button>
+      </div>
+
+      <!-- Wybór trybu nauki -->
+      <div id="learnSelectorScreen" class="screen active">
+        <div class="learn-selector">
+          <h3>📚 Wybierz tryb nauki</h3>
+          <div class="learn-options-grid">
+            <button class="learn-option-btn" data-mode="words">📖 Słowa</button>
+            <button class="learn-option-btn" data-mode="sentences" id="btnSentences" disabled>📝 Zdania</button>
+            <button class="learn-option-btn" data-mode="dialogues" id="btnDialogues" disabled>💬 Dialogi</button>
+            <button class="learn-option-btn" data-mode="stories" id="btnStories" disabled>📖 Opowiadania</button>
+            <button class="learn-option-btn" data-mode="tests" id="btnTests" disabled>📝 Testy</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ekran nauki (dynamiczny) -->
+      <div id="learnScreen" class="screen"></div>
+
+      <!-- Ekran powtórek (dynamiczny) -->
+      <div id="reviewScreen" class="screen"></div>
+
+      <!-- Ekran czasowników -->
+      <div id="verbsScreen" class="screen">
+        <div class="verbs-header">
+          <h3>📖 Odmiana czasowników</h3>
+          <input type="text" id="verbSearchInput" placeholder="🔍 Szukaj czasownika..." class="verb-search glass">
+        </div>
+        <div class="verbs-list" id="verbsList"></div>
+      </div>
+
+      <!-- Ekran ulubionych -->
+      <div id="favoritesScreen" class="screen">
+        <h3>⭐ Ulubione słówka</h3>
+        <div class="favorites-list" id="favoritesList"></div>
+      </div>
+
+      <!-- Ekran dodawania słówka -->
+      <div id="addWordScreen" class="screen">
+        <h3>➕ Dodaj własne słówko</h3>
+        <div class="add-word-form glass">
+          <label>🇪🇸 Hiszpański:</label>
+          <input type="text" id="newWordEs" placeholder="np. coche" class="glass-input">
+          <label>🇵🇱 Polski:</label>
+          <input type="text" id="newWordPl" placeholder="np. samochód" class="glass-input">
+          <button id="saveNewWordBtn" class="glass-btn primary">Zapisz słówko</button>
+        </div>
+        <div id="addWordMessage" class="message"></div>
+      </div>
+
+      <!-- Ekran słuchania -->
+      <div id="listenScreen" class="screen">
+        <div class="listen-header">
+          <h3>🎧 Nauka przez słuchanie</h3>
+          <p class="listen-desc">Wybierz źródło słówek i słuchaj hiszpańskiego z tłumaczeniem</p>
+        </div>
+        <div class="listen-source glass">
+          <label>📂 Źródło słówek:</label>
+          <select id="listenSourceSelect" class="listen-select">
+            <option value="favorites">⭐ Ulubione</option>
+            <option value="difficult">🚩 Nie umiem</option>
+            <option value="category">📁 Według kategorii i poziomu</option>
+            <option value="lesson">📖 Konkretna lekcja</option>
+          </select>
+        </div>
+        <div id="listenCategoryPanel" style="display: none;">
+          <div class="listen-row">
+            <label>Poziom:</label>
+            <select id="listenLevelSelect" class="listen-select">
+              <option value="A1">A1</option><option value="A2">A2</option><option value="B1">B1</option>
+              <option value="B2">B2</option><option value="C1">C1</option>
+            </select>
+          </div>
+          <div class="listen-row">
+            <label>Kategoria:</label>
+            <select id="listenCategorySelect" class="listen-select">
+              <option value="Wszystkie">Całość (wszystkie kategorie)</option>
+              <option value="Fundamenty">Fundamenty</option>
+              <option value="Człowiek i relacje">Człowiek i relacje</option>
+              <option value="Codzienność">Codzienność</option>
+              <option value="Gastronomia">Gastronomia</option>
+              <option value="Podróże i transport">Podróże i transport</option>
+              <option value="Praca i edukacja">Praca i edukacja</option>
+              <option value="Czas wolny">Czas wolny</option>
+              <option value="Natura i świat">Natura i świat</option>
+              <option value="Zdrowie">Zdrowie</option>
+              <option value="Gramatyka">Gramatyka</option>
+            </select>
+          </div>
+        </div>
+        <div id="listenLessonPanel" style="display: none;">
+          <div class="listen-row">
+            <label>Lekcja:</label>
+            <select id="listenLessonSelect" class="listen-select"></select>
+          </div>
+        </div>
+        <div class="listen-settings glass">
+          <div class="listen-row">
+            <label>🐢 Tempo:</label>
+            <select id="listenRateSelect" class="listen-select">
+              <option value="0.6">Bardzo wolne</option>
+              <option value="0.8" selected>Wolne</option>
+              <option value="1.0">Normalne</option>
+              <option value="1.2">Szybkie</option>
+            </select>
+          </div>
+        </div>
+        <div class="listen-controls">
+          <button id="startListenBtn" class="listen-btn primary">▶ Rozpocznij słuchanie</button>
+          <button id="stopListenBtn" class="listen-btn secondary" disabled>⏹️ Zatrzymaj</button>
+        </div>
+        <div id="listenNowPlaying" class="listen-now-playing glass">
+          <div class="listen-current-es">—</div>
+          <div class="listen-current-pl">—</div>
+          <div class="listen-progress" id="listenProgress">0 / 0 słów</div>
+        </div>
+      </div>
+
+      <!-- Ekran testów (50-słówkowych) -->
+      <div id="testsScreen" class="screen">
+        <div class="tests-header">
+          <h3>📝 Twoje testy</h3>
+          <p class="tests-desc">Testy generowane automatycznie co 50 nowych słówek</p>
+        </div>
+        <div class="tests-info glass">
+          <span>Opanowane słówka: <strong id="masteredCount">0</strong></span>
+          <span>Następny test za: <strong id="nextTestCount">0</strong> słówek</span>
+        </div>
+        <button id="generateNewTestBtn" class="glass-btn primary" disabled>➕ Wygeneruj nowy test</button>
+        <div class="tests-list" id="testsList"></div>
+      </div>
+
+      <!-- Ekran rozwiązywania testu -->
+      <div id="testSolveScreen" class="screen">
+        <div class="test-header">
+          <button class="back-btn" id="backToTestsBtn">← Powrót</button>
+          <h3 id="testTitle">Test #1</h3>
+        </div>
+        <div id="testSolveContainer" class="test-container"></div>
+      </div>
+
+      <!-- Ekran statystyk -->
+      <div id="statsScreen" class="screen">
+        <div class="stats-grid">
+          <div class="stat-card glass"><div class="stat-value" id="statLearnedToday">0</div><div class="stat-label">dziś poznane</div></div>
+          <div class="stat-card glass"><div class="stat-value" id="statKnownTotal">0</div><div class="stat-label">umiem łącznie</div></div>
+          <div class="stat-card glass"><div class="stat-value" id="statHintTotal">0</div><div class="stat-label">rozumiem łącznie</div></div>
+          <div class="stat-card glass"><div class="stat-value" id="statStreak">0</div><div class="stat-label">dni pod rząd</div></div>
+          <div class="stat-card glass"><div class="stat-value" id="totalLessonTime">0s</div><div class="stat-label">czas nauki</div></div>
+          <div class="stat-card glass"><div class="stat-value" id="totalReviewTime">0s</div><div class="stat-label">czas powtórek</div></div>
+          <div class="stat-card glass"><div class="stat-value" id="totalListenTime">0s</div><div class="stat-label">czas słuchania</div></div>
+          <div class="stat-card glass"><div class="stat-value" id="avgTimePerWord">—</div><div class="stat-label">średnio na słówko</div></div>
+        </div>
+
+        <div class="chart-container glass"><canvas id="weeklyChart"></canvas></div>
+        <div class="chart-container glass" style="margin-top:16px;"><canvas id="progressChart"></canvas></div>
+
+        <div class="stats-grid" style="margin-top:16px;">
+          <div class="stat-card glass"><div class="stat-value" id="statAvg7">—</div><div class="stat-label">średnia / dzień (7d)</div></div>
+          <div class="stat-card glass"><div class="stat-value" id="statAvg30">—</div><div class="stat-label">średnia / dzień (30d)</div></div>
+          <div class="stat-card glass"><div class="stat-value" id="statLongestStreak">0</div><div class="stat-label">najdłuższa passa</div></div>
+          <div class="stat-card glass"><div class="stat-value" id="statTotalSessions">0</div><div class="stat-label">liczba sesji</div></div>
+        </div>
+
+        <div class="calendar glass">
+          <div class="weekdays"><span>Pn</span><span>Wt</span><span>Śr</span><span>Cz</span><span>Pt</span><span>Sb</span><span>Nd</span></div>
+          <div class="days-grid" id="calendarGrid"></div>
+        </div>
+        <div class="summary-row glass"><span>📆 Ten tydzień</span><span id="weeklySummary">0 słów</span></div>
+        <div class="summary-row glass"><span>📅 Ten miesiąc</span><span id="monthlySummary">0 słów</span></div>
+        <div class="action-footer">
+          <button class="glass-btn" id="exportDataBtn">💾 Eksportuj JSON</button>
+          <button class="glass-btn" id="resetProgress">⟲ Resetuj postęp</button>
+          <button class="glass-btn" id="changeGoalBtn">🎯 Zmień cel</button>
+        </div>
+      </div>
+
+      <!-- Ekran osiągnięć -->
+      <div id="achievementsScreen" class="screen">
+        <h3 style="margin-bottom:16px;">🏆 Twoje osiągnięcia</h3>
+        <div id="achievementsList" class="achievements-list"></div>
+        <hr class="divider">
+        <div class="reminder-settings glass">
+          <h4>🔔 Przypomnienia</h4>
+          <label class="checkbox-label"><input type="checkbox" id="reminderEnabled"> Włącz codzienne powiadomienia</label>
+          <div class="reminder-time">
+            <label>Godzina: <input type="time" id="reminderTime" value="18:00"></label>
+            <button id="saveReminderBtn" class="glass-btn">Zapisz</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ekran zdań -->
+      <div id="sentencesScreen" class="screen"></div>
+
+      <!-- Ekran dialogów -->
+      <div id="dialoguesScreen" class="screen"></div>
+
+      <!-- Ekran opowiadań -->
+      <div id="storiesScreen" class="screen"></div>
+
+      <!-- Ekran ustawień -->
+      <div id="settingsScreen" class="screen">
+        <h3 style="margin-bottom:20px;">⚙️ Ustawienia głosu</h3>
+        <div class="listen-source glass">
+          <div class="listen-row">
+            <label>🗣️ Głos hiszpański:</label>
+            <select id="voiceEsSelect" class="listen-select"></select>
+          </div>
+          <div class="listen-row">
+            <label>🇵🇱 Głos polski:</label>
+            <select id="voicePlSelect" class="listen-select"></select>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:12px;">
+            <button id="testEsBtn" class="glass-btn">🔊 Test ES</button>
+            <button id="testPlBtn" class="glass-btn">🔊 Test PL</button>
+          </div>
+          <button id="saveVoiceSettingsBtn" class="glass-btn primary">Zapisz głosy</button>
+        </div>
+      </div>
+    </div><!-- /mainApp -->
+  </div><!-- /app -->
+
+  <!-- Dane zewnętrzne -->
+  <script src="js/data/slowkaA1.js"></script>
+  <script src="js/data/slowkaA2.js"></script>
+  <script src="js/data/slowkaB1.js"></script>
+  <script src="js/data/slowkaB2.js"></script>
+  <script src="js/data/slowkaC1.js"></script>
+  <script src="js/data/wzrotyA1.js"></script>
+  <script src="js/data/wzrotyA2.js"></script>
+  <script src="js/data/wzrotyB1.js"></script>
+  <script src="js/data/wzrotyB2.js"></script>
+  <script src="js/data/wzrotyC1.js"></script>
+  <script src="js/data/verbos.js"></script>
+  <script src="js/data/zdaniaA1.js"></script>
+  <script src="js/data/zdaniaA2.js"></script>
+  <script src="js/data/zdaniaB1.js"></script>
+  <script src="js/data/zdaniaB2.js"></script>
+  <!-- Poniższe skrypty (dialogi, opowiadania) dodasz, gdy powstaną odpowiednie pliki -->
+  <script src="js/app.js"></script>
+  <script src="js/verbs.js"></script>
+</body>
+</html>
